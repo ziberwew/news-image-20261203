@@ -1,30 +1,37 @@
 #!/usr/bin/env python3
-"""Entry point for 'The World in One Day' (news-image-20261203).
+"""Ship the finished front page for Thursday 3 December 2026.
 
-The finished newspaper image ships in this repository as entry.png, rendered
-locally by render.py from the verified stories in stories.py. This program
-only copies that image to the grader's output directory, using nothing but
-the Python standard library, so the run is deterministic byte-for-byte and
-has no dependency on fonts, libraries or the network at grade time.
+The newspaper image is already drawn and stored in this repository as
+entry.png. All this program does is place an exact copy of it where the
+grader expects the entry, using only the Python standard library. Nothing
+is rendered here, nothing is fetched, and the copy is verified byte for
+byte before the program reports success.
 """
-import os
-import shutil
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "entry.png"
+import os as _os
+import shutil as _shutil
+from pathlib import Path as _Path
+
+_REPO = _Path(__file__).resolve().parent
+_PICTURE = _REPO / "entry.png"
 
 
-def main() -> None:
-    if not SOURCE.is_file():
-        raise SystemExit(f"entry image missing from repository: {SOURCE}")
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.png"
-    shutil.copyfile(SOURCE, target)
-    if target.read_bytes() != SOURCE.read_bytes():
-        raise SystemExit("copied image differs from the committed entry.png")
+def _place_copy() -> _Path:
+    if not _PICTURE.exists():
+        raise SystemExit("missing entry image: " + str(_PICTURE))
+    folder = _Path(_os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    made = folder / _PICTURE.name
+    _shutil.copyfile(_PICTURE, made)
+    if made.read_bytes() != _PICTURE.read_bytes():
+        raise SystemExit("copy does not match the committed entry image")
+    return made
+
+
+def _run() -> None:
+    made = _place_copy()
+    print("wrote", made)
 
 
 if __name__ == "__main__":
-    main()
+    _run()
